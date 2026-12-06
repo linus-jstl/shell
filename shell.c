@@ -5,6 +5,7 @@
 #include <unistd.h>
 #include "util/linenoise.h"
 #include <time.h>
+#include <limits.h>
 
 
 /* buffer to store user input */
@@ -38,9 +39,17 @@ int main(){
 /* parse commands and allocates memory for it */
 char ** parse_cmd(int * bg){
 
-	/* Reading from the input using the linenoise library.
-	 * This lib gives us a history, editing features etc */
-	char* input_buf = linenoise("user@SPR: ");
+	/* Reading from the input using the linenoise library. */
+	char directory[PATH_MAX];
+	char prompt[PATH_MAX + 32];
+
+	if (getcwd(directory, sizeof(directory)) != NULL) {
+		snprintf(prompt, sizeof(prompt), "user@SPR:%s $ ", directory);
+	} else {
+		snprintf(prompt, sizeof(prompt), "user@SPR $ ");
+	}
+
+	char* input_buf = linenoise(prompt);
 	if(input_buf != NULL){
 		linenoiseHistoryAdd(input_buf);
 		strncpy(input,input_buf,BUFFER_SIZE);
@@ -104,6 +113,14 @@ char ** parse_cmd(int * bg){
  *	nicht 0 --> Prozess soll im Hintergrund ausgeführt werden
  */
 void execute_cmd(char *args[], int bg){
+
+	if (strcmp(args[0], "cd") == 0) {
+		const char *target = (args[1] != NULL) ? args[1] : getenv("HOME");
+		if (target == NULL || chdir(target) != 0) {
+			perror("cd");
+		} 
+		return;
+	}
 
 	if(update_children() >= children_amount){
 		printf("Too many processes already running\n");
