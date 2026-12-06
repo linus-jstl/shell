@@ -110,16 +110,42 @@ void execute_cmd(char *args[], int bg){
 		return;
 	}
 
-	/* TODO */
+	pid_t pid = fork();
+	if(pid == 0){
+		execvp(args[0], args);
+	} else {
+		if(!bg){
+			waitpid(pid, NULL, 0);
+		}
+	}
 
+	for (int i = 0; i < PIDS_SIZE; i++) {
+		if (children[i] == 0) {
+			children[i] = pid;
+			return;
+		}
+	}
 }
 
 
 int update_children(){
 
-	/* TODO */
+	int counter = 0;
 
-	return 0;
+	for (int i = 0; i < PIDS_SIZE; i++) {
+		pid_t pid = children[i];
+
+		int status;
+		pid_t result = waitpid(pid, &status, WNOHANG);
+
+		if (result == 0) {
+			counter++;
+		} else if (result == pid) {
+			children[i] = 0;
+		}
+	}
+
+	return counter;
 }
 
 
@@ -131,7 +157,11 @@ void shell_exit(){
 		double elapsed = (double)(clock() - last) / CLOCKS_PER_SEC;
 
         if (elapsed >= 1.0) {
-            printf("Warte auf %d Hintergrundprozess(e)...\n", i);
+			if (i > 1) {
+				printf("Wait for 1 background process...\n");
+			} else {
+				printf("Wait for %d background processes...\n", i);
+			}
             last = clock();
         }
 
