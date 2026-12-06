@@ -105,8 +105,6 @@ char ** parse_cmd(int * bg){
  */
 void execute_cmd(char *args[], int bg){
 
-	/* Relevant für Aufgabe 2 */
-	/* clean up children and check if space available */
 	if(update_children() >= children_amount){
 		printf("Too many processes already running\n");
 		return;
@@ -117,16 +115,6 @@ void execute_cmd(char *args[], int bg){
 }
 
 
-
-/* Diese Funktion soll alle Child Prozesse die in dem Array "pid_t children[]"
- *  gespeichert sind darauf überprüfen, ob diese noch laufen oder bereits
- *  beendet sind. Wenn ein Prozess beendet wurde soll der Eintrag in dem Array
- *  gelöscht werden, so dass dieser wieder zur Verfügung steht.
- *
- *  return value:
- *   Diese Funktion soll die Anzahl der momentan im Hintergrund laufenden
- *   Prozesse zurückgeben. Prozesse die beendet wurden zählen nicht dazu
- */
 int update_children(){
 
 	/* TODO */
@@ -134,10 +122,7 @@ int update_children(){
 	return 0;
 }
 
-/* Diese Funktion wird aufgerufen, falls das Stichwort "exit" in der Shell
- * eingegeben wird. Diese Funktion beendet die Shell, jedoch soll sie zuerst darauf
- * warten, dass alle Hintergrundprozesse beendet wurden.
- */
+
 void shell_exit(){
 	clock_t last = clock();
 	int i = update_children();
