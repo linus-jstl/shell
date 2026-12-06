@@ -1,0 +1,12 @@
+# macOS & Windows Systemdateien
+.DS_Store
+Thumbs.db
+
+# Kompilierte Dateien & Binaries
+*.o
+*.out
+shell
+
+# IDE-Ordner
+.vscode/
+.idea/
